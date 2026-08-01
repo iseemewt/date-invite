@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💕 约会邀请 💕</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #ffe0ec 0%, #ffd6e8 25%, #ffc8dd 50%, #ffd6e8 75%, #ffe0ec 100%);
+    background-size: 400% 400%;
+    animation: bgShift 8s ease infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+  }
+
+  @keyframes bgShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  /* ---- Floating Hearts ---- */
+  .hearts-container {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  }
+  .float-heart {
+    position: absolute;
+    font-size: 24px;
+    animation: floatUp linear infinite;
+    opacity: 0.6;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) rotate(0deg) scale(0); opacity: 0; }
+    10% { opacity: 0.7; }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(-10vh) rotate(360deg) scale(1.2); opacity: 0; }
+  }
+
+  /* ---- Sparkles ---- */
+  .sparkle {
+    position: absolute;
+    width: 6px; height: 6px;
+    background: #fff;
+    border-radius: 50%;
+    animation: sparkle 2s ease-in-out infinite;
+    box-shadow: 0 0 8px 3px rgba(255, 150, 200, 0.8);
+  }
+  @keyframes sparkle {
+    0%, 100% { opacity: 0; transform: scale(0); }
+    50% { opacity: 1; transform: scale(1); }
+  }
+
+  /* ---- Main Card ---- */
+  .card-wrapper {
+    position: relative; z-index: 1;
+    perspective: 1000px;
+    width: 90%; max-width: 440px;
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 28px;
+    padding: 40px 32px;
+    box-shadow:
+      0 20px 60px rgba(255, 105, 135, 0.25),
+      0 0 0 1px rgba(255, 255, 255, 0.6) inset,
+      0 4px 20px rgba(255, 150, 180, 0.15);
+    text-align: center;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* ---- Step indicators ---- */
+  .steps {
+    display: flex; justify-content: center; gap: 8px; margin-bottom: 28px;
+  }
+  .step-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: rgba(255, 140, 170, 0.3);
+    transition: all 0.4s ease;
+    position: relative;
+  }
+  .step-dot.active {
+    background: #ff6090;
+    box-shadow: 0 0 12px rgba(255, 96, 144, 0.6);
+    transform: scale(1.3);
+  }
+  .step-dot.done {
+    background: #ff90b8;
+  }
+
+  /* ---- Typography ---- */
+  .step-title {
+    font-family: 'ZCOOL KuaiLe', 'Noto Sans SC', cursive;
+    font-size: 1.8rem;
+    color: #e91e63;
+    margin-bottom: 8px;
+    text-shadow: 0 2px 4px rgba(233, 30, 99, 0.15);
+  }
+  .step-subtitle {
+    font-size: 0.95rem;
+    color: #d4687c;
+    margin-bottom: 28px;
+    font-weight: 400;
+  }
+  .big-emoji {
+    font-size: 4rem;
+    margin-bottom: 12px;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  /* ---- Step Panels ---- */
+  .step-panel { display: none; flex-direction: column; align-items: center; }
+  .step-panel.active { display: flex; }
+
+  /* ---- Buttons ---- */
+  .btn-row { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+
+  .btn {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 500;
+    padding: 14px 36px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    letter-spacing: 0.5px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-yes {
+    background: linear-gradient(135deg, #ff6090, #ff4081);
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(255, 64, 129, 0.4);
+    font-size: 1.2rem;
+    padding: 16px 48px;
+  }
+  .btn-yes:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(255, 64, 129, 0.55);
+  }
+  .btn-yes:active { transform: translateY(-1px) scale(0.97); }
+
+  .btn-no {
+    background: rgba(255, 255, 255, 0.7);
+    color: #b0a0a8;
+    border: 2px solid #e8d0d8;
+    font-size: 1rem;
+    padding: 12px 32px;
+  }
+  .btn-no:hover {
+    background: rgba(255, 220, 230, 0.7);
+    color: #c08090;
+    border-color: #f0b0c0;
+  }
+
+  .btn-option {
+    background: rgba(255, 255, 255, 0.8);
+    color: #d46078;
+    border: 2px solid #fcccd8;
+    font-size: 1rem;
+    padding: 12px 24px;
+    min-width: 120px;
+  }
+  .btn-option:hover {
+    background: #fff0f4;
+    border-color: #ff90b0;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(255, 130, 160, 0.25);
+  }
+  .btn-option.selected {
+    background: linear-gradient(135deg, #ff6090, #ff85a8);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 6px 20px rgba(255, 96, 144, 0.45);
+  }
+
+  .btn-next {
+    background: linear-gradient(135deg, #ff6090, #ff4081);
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(255, 64, 129, 0.35);
+    margin-top: 10px;
+  }
+  .btn-next:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(255, 64, 129, 0.5);
+  }
+  .btn-next:disabled {
+    background: #e0c0cc;
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-back {
+    background: transparent;
+    color: #c08098;
+    font-size: 0.9rem;
+    padding: 8px 20px;
+    margin-top: 16px;
+  }
+  .btn-back:hover { color: #e91e63; }
+
+  /* ---- No button escaping ---- */
+  .btn-no-runner {
+    position: relative;
+    transition: all 0.15s ease;
+  }
+
+  /* ---- Custom input ---- */
+  .custom-input-row {
+    display: flex; gap: 8px; margin-top: 8px; width: 100%; max-width: 300px;
+    animation: fadeInUp 0.3s ease;
+  }
+  .custom-input-row input {
+    flex: 1; padding: 10px 14px;
+    border-radius: 20px;
+    border: 2px solid #f0c8d8;
+    font-size: 0.9rem; font-family: inherit;
+    outline: none; background: rgba(255,245,248,0.7);
+    transition: border-color 0.3s;
+  }
+  .custom-input-row input:focus { border-color: #ff6090; }
+  .custom-input-row button {
+    padding: 10px 18px; border-radius: 20px;
+    border: none; background: #ff6090; color: #fff;
+    font-size: 0.85rem; font-family: inherit; cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .custom-input-row button:hover { background: #ff4081; }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---- Result page ---- */
+  .result-card {
+    background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,240,245,0.9));
+    border: 2px solid #ffb8cc;
+  }
+  .result-emoji { font-size: 5rem; animation: popIn 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55); }
+  @keyframes popIn {
+    0% { transform: scale(0); opacity: 0; }
+    80% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .summary-box {
+    background: rgba(255, 220, 235, 0.5);
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    text-align: left;
+    line-height: 2;
+    font-size: 0.95rem;
+    color: #a04060;
+    border: 1px dashed #f0b0c8;
+  }
+  .summary-box span { color: #e91e63; font-weight: 600; }
+
+  /* ---- Confetti on yes ---- */
+  .confetti-piece {
+    position: fixed;
+    z-index: 999;
+    pointer-events: none;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ---- Responsive ---- */
+  @media (max-width: 480px) {
+    .card { padding: 28px 20px; border-radius: 22px; }
+    .step-title { font-size: 1.4rem; }
+    .big-emoji { font-size: 3rem; }
+    .btn { padding: 12px 24px; font-size: 0.95rem; }
+    .btn-yes { padding: 14px 36px; font-size: 1.05rem; }
+  }
+
+  /* ---- Edit mode toggle ---- */
+  .edit-toggle {
+    position: fixed; bottom: 20px; right: 20px; z-index: 10;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.8);
+    backdrop-filter: blur(10px);
+    border: 2px solid #fcccd8;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(255,100,140,0.2);
+    transition: all 0.3s ease;
+  }
+  .edit-toggle:hover {
+    background: #fff;
+    box-shadow: 0 6px 20px rgba(255,100,140,0.35);
+    transform: scale(1.05);
+  }
+
+  .edit-panel {
+    display: none;
+    position: fixed; bottom: 80px; right: 20px; z-index: 10;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(16px);
+    border-radius: 20px;
+    padding: 24px;
+    width: 300px;
+    box-shadow: 0 16px 48px rgba(255,80,130,0.25);
+    border: 1px solid #fcccd8;
+  }
+  .edit-panel.show { display: block; }
+  .edit-panel h4 {
+    font-family: 'ZCOOL KuaiLe', cursive;
+    color: #e91e63;
+    margin-bottom: 16px;
+    font-size: 1.1rem;
+  }
+  .edit-panel label {
+    display: block;
+    font-size: 0.8rem;
+    color: #c06080;
+    margin: 10px 0 4px;
+    font-weight: 500;
+  }
+  .edit-panel input {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 2px solid #f0c8d8;
+    font-size: 0.9rem;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.3s;
+    background: rgba(255,245,248,0.6);
+  }
+  .edit-panel input:focus { border-color: #ff6090; }
+  .edit-save {
+    width: 100%; margin-top: 14px;
+    background: #ff6090; color: #fff;
+    border: none; border-radius: 50px;
+    padding: 10px; font-size: 0.9rem;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 500;
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating hearts background -->
+<div class="hearts-container" id="heartsContainer"></div>
+
+<!-- Main Card -->
+<div class="card-wrapper">
+  <div class="card" id="mainCard">
+
+    <!-- Step Indicators -->
+    <div class="steps" id="stepDots">
+      <div class="step-dot active" data-step="0"></div>
+      <div class="step-dot" data-step="1"></div>
+      <div class="step-dot" data-step="2"></div>
+      <div class="step-dot" data-step="3"></div>
+    </div>
+
+    <!-- ============ Step 0: The Big Question ============ -->
+    <div class="step-panel active" data-step="0">
+      <div class="big-emoji">💌</div>
+      <div class="step-title">你愿意和我约会吗？</div>
+      <div class="step-subtitle">我已经想了很久了... 💕</div>
+      <div class="btn-row">
+        <button class="btn btn-yes" onclick="sayYes()">愿意！😍</button>
+        <button class="btn btn-no btn-no-runner" id="btnNo" onclick="runAway(this)">不了...😅</button>
+      </div>
+    </div>
+
+    <!-- ============ Step 1: Choose Food ============ -->
+    <div class="step-panel" data-step="1">
+      <div class="big-emoji">🍽️</div>
+      <div class="step-title">我们吃什么？</div>
+      <div class="step-subtitle">选一个你最想吃的吧~</div>
+      <div class="btn-row" id="foodOptions" style="gap:12px;">
+        <!-- filled by JS -->
+      </div>
+      <button class="btn btn-next" id="btnFoodNext" disabled onclick="goToStep(2)">选好了 →</button>
+      <button class="btn btn-back" onclick="goToStep(0)">← 返回</button>
+    </div>
+
+    <!-- ============ Step 2: Choose Location ============ -->
+    <div class="step-panel" data-step="2">
+      <div class="big-emoji">📍</div>
+      <div class="step-title">我们在哪见面？</div>
+      <div class="step-subtitle">选一个你喜欢的地方~</div>
+      <div class="btn-row" id="locationOptions" style="gap:12px;">
+        <!-- filled by JS -->
+      </div>
+      <button class="btn btn-next" id="btnLocationNext" disabled onclick="goToStep(3)">就这里啦 ✨</button>
+      <button class="btn btn-back" onclick="goToStep(1)">← 返回</button>
+    </div>
+
+    <!-- ============ Step 3: Confirmation ============ -->
+    <div class="step-panel" data-step="3">
+      <div class="result-emoji">💖</div>
+      <div class="step-title">太棒啦！</div>
+      <div class="step-subtitle">我们的约会计划：</div>
+      <div class="summary-box">
+        🍽️ 吃：<span id="summaryFood">—</span><br>
+        📍 地点：<span id="summaryLocation">—</span><br>
+        💕 期待和你见面！
+      </div>
+      <button class="btn btn-yes" onclick="restartAll()" style="font-size:1rem;padding:12px 32px;">🔄 重新选择</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- Edit button -->
+<button class="edit-toggle" id="editBtn" title="编辑选项" onclick="toggleEdit()">⚙️</button>
+
+<!-- Edit panel -->
+<div class="edit-panel" id="editPanel">
+  <h4>✏️ 自定义选项</h4>
+  <label>🍽️ 食物选项（用逗号分隔）</label>
+  <input type="text" id="editFood" placeholder="火锅, 日料, 意大利面, 烧烤">
+  <label>📍 地点选项（用逗号分隔）</label>
+  <input type="text" id="editLocation" placeholder="市中心商场, 江边公园, 咖啡厅">
+  <button class="edit-save" onclick="saveOptions()">💾 保存设置</button>
+</div>
+
+<script>
+  // ============ DEFAULT OPTIONS (edit these!) ============
+  let foodOptions = ['🍲 火锅', '🍣 日料', '🥩 西餐', '🍖 烧烤', '🥘 韩料', '🦐 粤菜', '🌶️ 川菜', '🍜 拉面', '✏️ 自定义'];
+  let locationOptions = ['🏬 市中心大商场', '🌊 江边公园散步', '☕ 温馨小咖啡厅', '🎬 电影院', '🎡 游乐园', '🏯 景点', '🏫 你的学校', '🎒 我的学校', '✏️ 自定义'];
+
+  let selectedFood = null;
+  let selectedLocation = null;
+  let noClickCount = 0;
+
+  const noMessages = [
+    '别这样嘛~ 😢',
+    '再想想嘛~ 🥺',
+    '真的不考虑一下吗？💔',
+    '我好伤心... 😭',
+    '拜托拜托~~~ 🙏',
+    '最后一次机会！🆘',
+  ];
+
+  // ============ Init ============
+  function init() {
+    createFloatingHearts();
+    loadOptions();
+    renderOptions();
+  }
+
+  function loadOptions() {
+    const saved = JSON.parse(localStorage.getItem('dateInviteOptions') || 'null');
+    if (saved) {
+      foodOptions = saved.food || foodOptions;
+      locationOptions = saved.location || locationOptions;
+    }
+  }
+
+  function saveOptionsToStorage() {
+    localStorage.setItem('dateInviteOptions', JSON.stringify({
+      food: foodOptions,
+      location: locationOptions,
+    }));
+  }
+
+  // ============ Render option buttons ============
+  function renderOptions() {
+    const foodContainer = document.getElementById('foodOptions');
+    foodContainer.innerHTML = foodOptions.map((f, i) =>
+      `<button class="btn btn-option" data-index="${i}" onclick="selectFood(this, ${i})">${f}</button>`
+    ).join('');
+
+    const locContainer = document.getElementById('locationOptions');
+    locContainer.innerHTML = locationOptions.map((l, i) =>
+      `<button class="btn btn-option" data-index="${i}" onclick="selectLocation(this, ${i})">${l}</button>`
+    ).join('');
+
+    selectedFood = null;
+    selectedLocation = null;
+    document.getElementById('btnFoodNext').disabled = true;
+    document.getElementById('btnLocationNext').disabled = true;
+  }
+
+  // ============ Step navigation ============
+  function goToStep(step) {
+    document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+    const panel = document.querySelector(`.step-panel[data-step="${step}"]`);
+    if (panel) panel.classList.add('active');
+
+    // Update dots
+    document.querySelectorAll('.step-dot').forEach((dot, i) => {
+      dot.classList.remove('active', 'done');
+      if (i < step) dot.classList.add('done');
+      if (i === step) dot.classList.add('active');
+    });
+
+    // Hide back button on step 0's result
+    if (step === 3) {
+      document.getElementById('summaryFood').textContent = selectedFood || '—';
+      document.getElementById('summaryLocation').textContent = selectedLocation || '—';
+      triggerConfetti();
+    }
+  }
+
+  // ============ Say Yes ============
+  function sayYes() {
+    noClickCount = 0;
+    goToStep(1);
+  }
+
+  // ============ Runaway No button ============
+  function runAway(btn) {
+    noClickCount++;
+    if (noClickCount >= 6) {
+      // Give in
+      btn.textContent = '好啦好啦我愿意！😍';
+      btn.classList.remove('btn-no');
+      btn.classList.add('btn-yes');
+      btn.onclick = sayYes;
+      btn.style.position = 'relative';
+      btn.style.left = '0';
+      btn.style.top = '0';
+      return;
+    }
+    // Change text
+    btn.textContent = noMessages[noClickCount - 1] || '再想想~';
+    // Move randomly
+    const maxX = 120, maxY = 60;
+    const x = (Math.random() - 0.5) * maxX * 2;
+    const y = (Math.random() - 0.5) * maxY * 2;
+    btn.style.transform = `translate(${x}px, ${y}px)`;
+  }
+
+  // ============ Select food ============
+  function selectFood(btn, index) {
+    const option = foodOptions[index];
+    if (option === '✏️ 自定义') {
+      showCustomInput('food');
+      return;
+    }
+    hideCustomInput('food');
+    document.querySelectorAll('#foodOptions .btn-option').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedFood = option;
+    document.getElementById('btnFoodNext').disabled = false;
+  }
+
+  // ============ Select location ============
+  function selectLocation(btn, index) {
+    const option = locationOptions[index];
+    if (option === '✏️ 自定义') {
+      showCustomInput('location');
+      return;
+    }
+    hideCustomInput('location');
+    document.querySelectorAll('#locationOptions .btn-option').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedLocation = option;
+    document.getElementById('btnLocationNext').disabled = false;
+  }
+
+  // ============ Custom input ============
+  function showCustomInput(type) {
+    hideCustomInput(type);
+    const container = type === 'food'
+      ? document.getElementById('foodOptions').parentElement
+      : document.getElementById('locationOptions').parentElement;
+    const row = document.createElement('div');
+    row.className = 'custom-input-row';
+    row.id = 'custom-' + type;
+    const placeholder = type === 'food' ? '输入你想吃的...' : '输入你想去的地方...';
+    row.innerHTML = `
+      <input type="text" id="customInput${type}" placeholder="${placeholder}" onkeydown="if(event.key==='Enter')confirmCustom('${type}')">
+      <button onclick="confirmCustom('${type}')">确定 ✓</button>
+    `;
+    container.insertBefore(row, container.querySelector('.btn-next'));
+    setTimeout(() => row.querySelector('input').focus(), 100);
+  }
+
+  function hideCustomInput(type) {
+    const existing = document.getElementById('custom-' + type);
+    if (existing) existing.remove();
+  }
+
+  function confirmCustom(type) {
+    const input = document.getElementById('customInput' + type);
+    const value = input.value.trim();
+    if (!value) { input.focus(); return; }
+
+    if (type === 'food') {
+      selectedFood = value;
+      document.querySelectorAll('#foodOptions .btn-option').forEach(b => b.classList.remove('selected'));
+      document.getElementById('btnFoodNext').disabled = false;
+    } else {
+      selectedLocation = value;
+      document.querySelectorAll('#locationOptions .btn-option').forEach(b => b.classList.remove('selected'));
+      document.getElementById('btnLocationNext').disabled = false;
+    }
+    hideCustomInput(type);
+  }
+
+  // ============ Restart ============
+  function restartAll() {
+    selectedFood = null;
+    selectedLocation = null;
+    noClickCount = 0;
+    const noBtn = document.getElementById('btnNo');
+    noBtn.textContent = '不了...😅';
+    noBtn.classList.add('btn-no');
+    noBtn.classList.remove('btn-yes');
+    noBtn.onclick = function() { runAway(this); };
+    noBtn.style.transform = '';
+    renderOptions();
+    goToStep(0);
+  }
+
+  // ============ Edit panel ============
+  function toggleEdit() {
+    const panel = document.getElementById('editPanel');
+    const isShowing = panel.classList.contains('show');
+    if (isShowing) {
+      panel.classList.remove('show');
+    } else {
+      document.getElementById('editFood').value = foodOptions.join(', ');
+      document.getElementById('editLocation').value = locationOptions.join(', ');
+      panel.classList.add('show');
+    }
+  }
+
+  function saveOptions() {
+    const foodRaw = document.getElementById('editFood').value;
+    const locRaw = document.getElementById('editLocation').value;
+    foodOptions = foodRaw.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+    locationOptions = locRaw.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+    if (foodOptions.length === 0) foodOptions = ['🍽️ 未指定'];
+    if (locationOptions.length === 0) locationOptions = ['📍 未指定'];
+    saveOptionsToStorage();
+    renderOptions();
+    document.getElementById('editPanel').classList.remove('show');
+    restartAll();
+  }
+
+  // ============ Confetti ============
+  function triggerConfetti() {
+    const colors = ['#ff6090','#ff85a8','#ffb3c8','#ff4081','#f48fb1','#ffd6e8','#fff','#ffc1cc'];
+    for (let i = 0; i < 80; i++) {
+      setTimeout(() => {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + '%';
+        piece.style.top = -(Math.random() * 20) + 'px';
+        piece.style.width = (6 + Math.random() * 10) + 'px';
+        piece.style.height = (6 + Math.random() * 14) + 'px';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        piece.style.animationDuration = (2 + Math.random() * 3) + 's';
+        piece.style.animationDelay = Math.random() * 0.5 + 's';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3500);
+      }, i * 30);
+    }
+  }
+
+  // ============ Floating hearts ============
+  function createFloatingHearts() {
+    const container = document.getElementById('heartsContainer');
+    const heartEmojis = ['💕','💖','💗','💝','💘','🩷','🌸','✨','💐','🦋'];
+    for (let i = 0; i < 20; i++) {
+      const heart = document.createElement('span');
+      heart.className = 'float-heart';
+      heart.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+      heart.style.left = Math.random() * 100 + '%';
+      heart.style.fontSize = (16 + Math.random() * 28) + 'px';
+      heart.style.animationDuration = (8 + Math.random() * 12) + 's';
+      heart.style.animationDelay = Math.random() * 10 + 's';
+      container.appendChild(heart);
+    }
+  }
+
+  // ============ Sparkles around card ============
+  function createSparkles() {
+    const card = document.getElementById('mainCard');
+    for (let i = 0; i < 12; i++) {
+      const s = document.createElement('div');
+      s.className = 'sparkle';
+      s.style.left = (10 + Math.random() * 80) + '%';
+      s.style.top = (5 + Math.random() * 90) + '%';
+      s.style.animationDelay = Math.random() * 2 + 's';
+      s.style.animationDuration = (1.5 + Math.random() * 2.5) + 's';
+      card.appendChild(s);
+    }
+  }
+
+  // ============ Boot ============
+  init();
+  createSparkles();
+</script>
+</body>
+</html>
